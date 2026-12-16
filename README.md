@@ -19,7 +19,7 @@ When you open the popup on a different business than your last scrape, it shows 
 
 ## What it collects
 
-- **All reviews**: every review in Google's "Newest" sort, back to the "All reviews from the last" setting (12 months to 5 years, default 24). This feeds the Trends and Compare tabs, and every number in the report comes from it. It stops at 2,500 reviews.
+- **All reviews**: every review in Google's "Newest" sort, back to the "All reviews from the last" setting (1 month to 5 years, default 24). This feeds the Trends and Compare tabs, and every number in the report comes from it. It stops at 2,500 reviews.
 - For each review: author, star rating, date as Google shows it, approximate age in days, and the full text. The business owner's reply is kept in its own `ownerReply` field and is never mixed into the review text.
 - **Listing** details for the whole business:
   - Business details from the Overview tab: category, address, phone, website, hours, price, plus code, features and map coordinates.
@@ -40,7 +40,7 @@ The gear icon at the top right opens the reset menu. You can clear the current s
 - Timeframe counts come from the reviews we read, so they are rough. Google only shows relative dates:
   - Up to 12 months old: "3 months ago", good to about a month.
   - Older than 12 months: "a year ago", "2 years ago", good to the year only. Quarters and calendar years that far back are tagged **approx.**
-  - A period tagged **partial** means the scan stopped before reaching it. Raise "Scan back" and scrape again.
+  - A period tagged **partial** means the scan stopped before reaching it. Pick a longer timeframe and scrape again.
 
 ## Export: which file to use
 

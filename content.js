@@ -523,7 +523,7 @@
       }
 
       // Every review, newest first, back to the chosen depth. All the analysis comes from this set.
-      const scanBackMonths = clampInt(opts.scanBackMonths, 24, 3, 120);
+      const scanBackMonths = clampInt(opts.scanBackMonths, 24, 1, 120);
       const scanBackDays = scanBackMonths * 30.4;
       await progress('Sorting by newest...');
       const historyOk = await trySort('Newest', notes);
@@ -562,7 +562,7 @@
       };
       await chrome.storage.local.set({
         result,
-        progress: { text: `Done. ${hist.items.length} reviews from the last ${scanBackMonths} months.`, running: false, at: Date.now() },
+        progress: { text: `Done. ${hist.items.length} reviews from the last ${scanBackMonths === 1 ? 'month' : scanBackMonths + ' months'}.`, running: false, at: Date.now() },
       });
     } catch (e) {
       await chrome.storage.local.set({
