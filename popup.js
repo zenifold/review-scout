@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { result: null, progress: null, tab: 'top', tf: 'last12m', cmp: 'last12m', companies: {}, page: null, showStale: false, viewing: null };
+const state = { result: null, progress: null, tab: 'history', tf: 'last12m', cmp: 'last12m', companies: {}, page: null, showStale: false, viewing: null };
 
 // Build DOM nodes. Review text comes from the web, so it is only ever set as text.
 function h(tag, attrs, ...kids) {
@@ -311,7 +311,7 @@ async function openSaved(key) {
   state.result = r;
   state.viewing = key;
   state.showStale = true;
-  state.tab = 'top';
+  state.tab = 'history';
   renderStatus();
   render();
 }
@@ -321,7 +321,7 @@ async function backToLatest() {
   state.result = got.result || null;
   state.viewing = null;
   state.showStale = false;
-  state.tab = 'top';
+  state.tab = 'history';
   renderStatus();
   render();
 }
@@ -427,9 +427,11 @@ function render() {
       h('button', { class: 'btn sm', style: 'margin-left:auto', onclick: backToLatest }, 'Back to latest')));
   }
 
+  const hist = r.history || [];
   const defs = [
-    ['top', `Top ${r.top.length}`],
-    ['neg', `Negative ${r.negative.length}`],
+    ['history', `All ${hist.length}`],
+    ...(r.top.length ? [['top', `Top ${r.top.length}`]] : []),
+    ...(r.negative.length ? [['neg', `Negative ${r.negative.length}`]] : []),
     ['trends', 'Trends'],
     ['compare', `Compare (${Object.keys(state.companies).length})`],
     ['listing', 'Listing'],
@@ -452,7 +454,7 @@ function render() {
     state.tab === 'listing' ? renderListing(r)
     : state.tab === 'trends' ? renderTrends(r)
     : state.tab === 'compare' ? renderCompare()
-    : renderSet(state.tab === 'top' ? r.top : r.negative));
+    : renderSet(state.tab === 'top' ? r.top : state.tab === 'neg' ? r.negative : hist));
 }
 
 // ---- actions ----
@@ -574,7 +576,7 @@ async function doReset(kind) {
   }
   state.showStale = false;
   state.viewing = null;
-  state.tab = 'top';
+  state.tab = 'history';
   pendingReset = null;
   $('settings').hidden = true;
   renderStatus();

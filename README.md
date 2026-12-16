@@ -12,16 +12,16 @@ Chrome extension that collects the Google Maps reviews of one business, with sta
 
 1. Open a business on Google Maps (the page with its name, rating and tabs, not a list of search results).
 2. Click the extension icon, then "Scrape this page".
-3. Keep the Maps tab in front until it says Done. A business with thousands of reviews can take several minutes because it reads back 24 months by default. It stops at 2,500 reviews.
+3. Keep the Maps tab in front until it says Done. A business with thousands of reviews can take several minutes because it reads every review back 24 months by default. It stops at 2,500 reviews.
 4. Click JSON (everything) or CSV (reviews only) to download the file.
 
 When you open the popup on a different business than your last scrape, it shows "Not scraped yet" for that page instead of the old data. Click "View last scrape" to see the old one again. Every scrape is saved on your computer. Open the Compare tab to see all of them. Each row has Open (view it again), JSON (download its file) and Remove. "All JSONs" downloads one file per saved company. Scrapes made before this version show "summary only" and need to be scraped again to get their files.
 
 ## What it collects
 
-- **Top**: the first 50 reviews under Google's "Most relevant" sort.
-- **Negative**: the 30 most recent reviews rated 1 or 2 stars. "Lowest rated" mode returns the lowest rated instead of the newest.
-- **History**: every review in Google's "Newest" sort, back to the "Scan back" setting (12 months to 5 years, default 24). This feeds the Trends and Compare tabs.
+- **All reviews** (always): every review in Google's "Newest" sort, back to the "All reviews from the last" setting (12 months to 5 years, default 24). This feeds the Trends and Compare tabs, and every number in the report comes from it. It stops at 2,500 reviews.
+- **Extra top reviews** (off by default, set a number to turn on): the first N reviews under Google's "Most relevant" sort. These skew older and longer. They add quotes only and are not used for any statistics.
+- **Extra negatives** (off by default): the N most recent reviews rated 1 or 2 stars. In "Most recent" mode they come out of the all-reviews scan, which then keeps reading past the window until it finds N. "Lowest rated" mode makes a separate pull.
 - For each review: author, star rating, date as Google shows it, approximate age in days, and the full text. The business owner's reply is kept in its own `ownerReply` field and is never mixed into the review text.
 - **Listing** details for the whole business:
   - Business details from the Overview tab: category, address, phone, website, hours, price, plus code, features and map coordinates.
@@ -48,7 +48,7 @@ The gear icon at the top right opens the reset menu. You can clear the current s
 
 | File | Contains | Use it for |
 | --- | --- | --- |
-| **JSON** | Listing details (star breakdown, topic chips), timeframe analysis, top and negative reviews, full review history | Everything in one file. Use this one for a competitive review. |
+| **JSON** | Listing details (star breakdown, topic chips), timeframe analysis, every review in the window, plus any extra top and negative reviews | Everything in one file. Use this one for a competitive review. |
 | **CSV** | Reviews only (top, negative and history), one row each | Opening reviews in Excel or Sheets |
 | **Comparison CSV** (Compare tab) | One row per company and period: review count, rating, sentiment | A quick side-by-side of all companies in a spreadsheet |
 

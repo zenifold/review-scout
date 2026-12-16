@@ -200,20 +200,20 @@
   </header>
   <main>
     <section class="card controls">
-      <label>Top reviews <input id="topN" type="number" min="5" max="300" value="50"></label>
-      <label>Negatives <input id="negN" type="number" min="5" max="300" value="30"></label>
-      <label>Negatives are
-        <select id="negMode">
-          <option value="newest">Most recent</option>
-          <option value="lowest">Lowest rated</option>
-        </select>
-      </label>
-      <label>Scan back
+      <label title="Reads every review in this window, newest first.">All reviews from the last
         <select id="scanBack">
           <option value="12">12 months</option>
           <option value="24" selected>24 months</option>
           <option value="36">36 months</option>
           <option value="60">5 years</option>
+        </select>
+      </label>
+      <label title="Extra older reviews from Google's Most relevant sort. 0 skips this.">Extra top reviews <input id="topN" type="number" min="0" max="300" value="0"></label>
+      <label title="Extra 1 and 2 star reviews. 0 skips this. In Most recent mode, the scan can go past the window to find this many.">Extra negatives <input id="negN" type="number" min="0" max="300" value="0"></label>
+      <label>Negatives are
+        <select id="negMode">
+          <option value="newest">Most recent</option>
+          <option value="lowest">Lowest rated</option>
         </select>
       </label>
       <button id="run" class="btn primary">Scrape this page</button>

@@ -497,8 +497,9 @@
   async function run(opts) {
     state.running = true;
     try {
-      const topN = clampInt(opts.topN, 50, 1, 300);
-      const negN = clampInt(opts.negN, 30, 1, 300);
+      // 0 means skip that extra set. The history scan below always runs.
+      const topN = clampInt(opts.topN, 0, 0, 300);
+      const negN = clampInt(opts.negN, 0, 0, 300);
       const negMode = opts.negMode === 'lowest' ? 'lowest' : 'newest';
       const notes = [];
 
@@ -526,17 +527,21 @@
       }
 
       // Top reviews: Google's default order is "Most relevant", so a failed sort is not fatal.
-      await progress('Sorting by most relevant...');
-      if (!(await trySort('Most relevant', notes))) {
-        notes.push("Top reviews are in Google's default order.");
+      let top = { items: [] };
+      if (topN > 0) {
+        await progress('Sorting by most relevant...');
+        if (!(await trySort('Most relevant', notes))) {
+          notes.push("Top reviews are in Google's default order.");
+        }
+        top = await collect({
+          label: 'Top reviews', target: topN, maxScan: topN + 40, accept: () => true,
+        });
+        if (top.items.length < topN) notes.push(`Only ${top.items.length} top reviews found (${top.reason}).`);
       }
-      const top = await collect({
-        label: 'Top reviews', target: topN, maxScan: topN + 40, accept: () => true,
-      });
-      if (top.items.length < topN) notes.push(`Only ${top.items.length} top reviews found (${top.reason}).`);
 
       // History: every review, newest first, back to the chosen depth. This feeds the
-      // timeframe analysis, and the recent negatives when that mode is chosen.
+      // timeframe analysis. With negatives set above 0 in Most recent mode, the scan
+      // also keeps going until it has that many 1 and 2 star reviews, even past the depth.
       const scanBackMonths = clampInt(opts.scanBackMonths, 24, 3, 120);
       const scanBackDays = scanBackMonths * 30.4;
       await progress('Sorting by newest...');
@@ -560,8 +565,10 @@
         notes.push('Timeframe analysis needs the Newest sort, so it was skipped.');
       }
 
-      let negItems;
-      if (negMode === 'newest' && historyOk) {
+      let negItems = [];
+      if (negN === 0) {
+        // Skipped.
+      } else if (negMode === 'newest' && historyOk) {
         negItems = hist.items.filter((r) => r.rating <= 2).slice(0, negN);
         if (negItems.length < negN) notes.push(`Only ${negItems.length} negative reviews found in ${hist.scanned} reviews read.`);
       } else {
