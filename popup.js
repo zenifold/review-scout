@@ -428,10 +428,13 @@ function render() {
   }
 
   const hist = r.history || [];
+  // Older saved scrapes may still have top and negative sets.
+  const topSet = r.top || [];
+  const negSet = r.negative || [];
   const defs = [
     ['history', `All ${hist.length}`],
-    ...(r.top.length ? [['top', `Top ${r.top.length}`]] : []),
-    ...(r.negative.length ? [['neg', `Negative ${r.negative.length}`]] : []),
+    ...(topSet.length ? [['top', `Top ${topSet.length}`]] : []),
+    ...(negSet.length ? [['neg', `Negative ${negSet.length}`]] : []),
     ['trends', 'Trends'],
     ['compare', `Compare (${Object.keys(state.companies).length})`],
     ['listing', 'Listing'],
@@ -454,7 +457,7 @@ function render() {
     state.tab === 'listing' ? renderListing(r)
     : state.tab === 'trends' ? renderTrends(r)
     : state.tab === 'compare' ? renderCompare()
-    : renderSet(state.tab === 'top' ? r.top : state.tab === 'neg' ? r.negative : hist));
+    : renderSet(state.tab === 'top' ? topSet : state.tab === 'neg' ? negSet : hist));
 }
 
 // ---- actions ----
@@ -481,20 +484,8 @@ function exportJson(r = state.result) {
     notes: r.notes,
     listing: r.listing || null,
     analysis: Periods.analyze(r),
-    topReviews: {
-      description: "Google's 'Most relevant' sort, in the order shown.",
-      count: r.top.length,
-      avgRating: avg(r.top),
-      reviews: r.top,
-    },
-    negativeReviews: {
-      description: r.negMode === 'newest'
-        ? 'Reviews rated 1 or 2 stars, most recent first.'
-        : 'Reviews rated 1 or 2 stars, from the lowest-rated sort, most recent first.',
-      count: r.negative.length,
-      avgRating: avg(r.negative),
-      reviews: r.negative,
-    },
+    ...((r.top || []).length ? { topReviews: { description: "Google's 'Most relevant' sort, in the order shown.", count: r.top.length, avgRating: avg(r.top), reviews: r.top } } : {}),
+    ...((r.negative || []).length ? { negativeReviews: { description: 'Reviews rated 1 or 2 stars.', count: r.negative.length, avgRating: avg(r.negative), reviews: r.negative } } : {}),
     history: {
       description: 'Every review read while scanning the Newest sort, newest first. ageDays is a lower bound and ageSpanDays is how wide Google\'s date label is.',
       count: (r.history || []).length,
@@ -509,7 +500,7 @@ function exportCsv(r = state.result) {
   if (!r) return;
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = [['set', 'rank', 'author', 'rating', 'date', 'age_days', 'text', 'owner_reply', 'owner_reply_date']];
-  [['top', r.top], ['negative', r.negative], ['history', r.history || []]].forEach(([set, items]) =>
+  [['top', r.top || []], ['negative', r.negative || []], ['history', r.history || []]].forEach(([set, items]) =>
     items.forEach((x, i) => rows.push([set, i + 1, x.author, x.rating, x.date, x.ageDays, x.text, x.ownerReply && x.ownerReply.text, x.ownerReply && x.ownerReply.date])));
   download(`${fileBase(r)}.csv`, '﻿' + rows.map((row) => row.map(esc).join(',')).join('\r\n'), 'text/csv');
 }
@@ -543,7 +534,7 @@ async function start() {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
     const res = await chrome.tabs.sendMessage(tab.id, {
       type: 'run',
-      options: { topN: $('topN').value, negN: $('negN').value, negMode: $('negMode').value, scanBackMonths: $('scanBack').value },
+      options: { scanBackMonths: $('scanBack').value },
     });
     if (!res || !res.ok) await setError((res && res.error) || 'The page did not respond.');
   } catch (e) {

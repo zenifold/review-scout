@@ -497,10 +497,6 @@
   async function run(opts) {
     state.running = true;
     try {
-      // 0 means skip that extra set. The history scan below always runs.
-      const topN = clampInt(opts.topN, 0, 0, 300);
-      const negN = clampInt(opts.negN, 0, 0, 300);
-      const negMode = opts.negMode === 'lowest' ? 'lowest' : 'newest';
       const notes = [];
 
       const h1 = [...document.querySelectorAll('h1')].map((h) => clean(h.textContent)).find((t) => t && t !== 'Results');
@@ -526,22 +522,7 @@
         notes.push(`Listing details failed: ${e.message}`);
       }
 
-      // Top reviews: Google's default order is "Most relevant", so a failed sort is not fatal.
-      let top = { items: [] };
-      if (topN > 0) {
-        await progress('Sorting by most relevant...');
-        if (!(await trySort('Most relevant', notes))) {
-          notes.push("Top reviews are in Google's default order.");
-        }
-        top = await collect({
-          label: 'Top reviews', target: topN, maxScan: topN + 40, accept: () => true,
-        });
-        if (top.items.length < topN) notes.push(`Only ${top.items.length} top reviews found (${top.reason}).`);
-      }
-
-      // History: every review, newest first, back to the chosen depth. This feeds the
-      // timeframe analysis. With negatives set above 0 in Most recent mode, the scan
-      // also keeps going until it has that many 1 and 2 star reviews, even past the depth.
+      // Every review, newest first, back to the chosen depth. All the analysis comes from this set.
       const scanBackMonths = clampInt(opts.scanBackMonths, 24, 3, 120);
       const scanBackDays = scanBackMonths * 30.4;
       await progress('Sorting by newest...');
@@ -556,8 +537,7 @@
           giveUp: ({ items }) => {
             const last = items[items.length - 1];
             const pastDepth = last && last.ageDays != null && last.ageDays >= scanBackDays;
-            const enoughNeg = negMode !== 'newest' || items.filter((r) => r.rating <= 2).length >= negN;
-            return pastDepth && enoughNeg ? 'reached the scan depth' : false;
+            return pastDepth ? 'reached the scan depth' : false;
           },
         });
         if (hist.scanned >= HISTORY_CAP) notes.push(`Stopped after ${HISTORY_CAP} reviews to keep the scrape short. Older timeframes may be incomplete.`);
@@ -565,38 +545,12 @@
         notes.push('Timeframe analysis needs the Newest sort, so it was skipped.');
       }
 
-      let negItems = [];
-      if (negN === 0) {
-        // Skipped.
-      } else if (negMode === 'newest' && historyOk) {
-        negItems = hist.items.filter((r) => r.rating <= 2).slice(0, negN);
-        if (negItems.length < negN) notes.push(`Only ${negItems.length} negative reviews found in ${hist.scanned} reviews read.`);
-      } else {
-        // Lowest-rating mode, or Newest could not be set: read the list and keep 1 and 2 star reviews.
-        const lowestOk = negMode === 'lowest' ? await trySort('Lowest rating', notes) : false;
-        await progress('Looking for negative reviews...');
-        const neg = await collect({
-          label: 'Negative reviews',
-          target: negN,
-          maxScan: lowestOk ? 300 : 600,
-          accept: (r) => r.rating <= 2,
-          giveUp: lowestOk ? ({ rejected }) => rejected >= 15 : null,
-        });
-        negItems = neg.items;
-        if (negItems.length < negN) notes.push(`Only ${negItems.length} negative reviews found (${neg.reason}, ${neg.scanned} read).`);
-      }
-      // Most recent first.
-      negItems.sort((a, b) => (a.ageDays ?? 1e9) - (b.ageDays ?? 1e9));
-
       const result = {
         business,
         url: location.href,
         scrapedAt: new Date().toISOString(),
-        negMode,
         notes,
         listing,
-        top: top.items,
-        negative: negItems,
         history: hist.items,
         historyMeta: {
           scanned: hist.scanned,
@@ -608,7 +562,7 @@
       };
       await chrome.storage.local.set({
         result,
-        progress: { text: `Done. ${top.items.length} top, ${negItems.length} negative, ${hist.items.length} in history.`, running: false, at: Date.now() },
+        progress: { text: `Done. ${hist.items.length} reviews from the last ${scanBackMonths} months.`, running: false, at: Date.now() },
       });
     } catch (e) {
       await chrome.storage.local.set({

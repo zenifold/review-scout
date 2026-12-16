@@ -19,9 +19,7 @@ When you open the popup on a different business than your last scrape, it shows 
 
 ## What it collects
 
-- **All reviews** (always): every review in Google's "Newest" sort, back to the "All reviews from the last" setting (12 months to 5 years, default 24). This feeds the Trends and Compare tabs, and every number in the report comes from it. It stops at 2,500 reviews.
-- **Extra top reviews** (off by default, set a number to turn on): the first N reviews under Google's "Most relevant" sort. These skew older and longer. They add quotes only and are not used for any statistics.
-- **Extra negatives** (off by default): the N most recent reviews rated 1 or 2 stars. In "Most recent" mode they come out of the all-reviews scan, which then keeps reading past the window until it finds N. "Lowest rated" mode makes a separate pull.
+- **All reviews**: every review in Google's "Newest" sort, back to the "All reviews from the last" setting (12 months to 5 years, default 24). This feeds the Trends and Compare tabs, and every number in the report comes from it. It stops at 2,500 reviews.
 - For each review: author, star rating, date as Google shows it, approximate age in days, and the full text. The business owner's reply is kept in its own `ownerReply` field and is never mixed into the review text.
 - **Listing** details for the whole business:
   - Business details from the Overview tab: category, address, phone, website, hours, price, plus code, features and map coordinates.
@@ -48,8 +46,8 @@ The gear icon at the top right opens the reset menu. You can clear the current s
 
 | File | Contains | Use it for |
 | --- | --- | --- |
-| **JSON** | Listing details (star breakdown, topic chips), timeframe analysis, every review in the window, plus any extra top and negative reviews | Everything in one file. Use this one for a competitive review. |
-| **CSV** | Reviews only (top, negative and history), one row each | Opening reviews in Excel or Sheets |
+| **JSON** | Listing details (star breakdown, topic chips), timeframe analysis, every review in the window | Everything in one file. Use this one for a competitive review. |
+| **CSV** | Reviews only, one row each | Opening reviews in Excel or Sheets |
 | **Comparison CSV** (Compare tab) | One row per company and period: review count, rating, sentiment | A quick side-by-side of all companies in a spreadsheet |
 
 Habits that keep the data accurate:
@@ -59,7 +57,7 @@ Habits that keep the data accurate:
 
 ## Limits
 
-- Google Maps must be in English. The extension looks for the English labels "Reviews", "Sort", "Most relevant", "Newest".
+- Google Maps must be in English. The extension looks for the English labels "Reviews", "Sort", "Newest".
 - Google changes its markup often. When scraping breaks, update the selectors at the top of `content.js`.
 - Google's terms do not allow automated scraping. This tool reads the page you have open at human-like speed, but use it lightly.
 - The latest scrape is kept in the extension's local storage and replaced by the next one. Export before you scrape another business.
